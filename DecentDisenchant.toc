@@ -1,0 +1,6 @@
+## Interface: 30300
+## Title: DecentDisenchant
+## Notes: Find green Auction House items with profitable expected disenchant value.
+## Version: 1.0.0
+
+DecentDisenchant.lua
