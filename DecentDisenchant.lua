@@ -206,26 +206,45 @@ local function scanCurrentPage()
 end
 
 local function setTab()
-    if not AuctionFrame or not AuctionFrameTab1 then return end
+    if not AuctionFrame or not AuctionFrameTab1 or not AuctionFrame.numTabs then return end
     if TAB_INDEX then return end
     TAB_INDEX = AuctionFrame.numTabs + 1
     local tab = CreateFrame("Button", "AuctionFrameTab" .. TAB_INDEX, AuctionFrame, "AuctionTabTemplate")
     tab:SetID(TAB_INDEX)
     tab:SetText("Disenchant")
+    if AuctionFrameTab1:GetNormalFontObject() then
+        tab:SetNormalFontObject(AuctionFrameTab1:GetNormalFontObject())
+    end
     tab:SetPoint("LEFT", _G["AuctionFrameTab" .. (TAB_INDEX - 1)], "RIGHT", -8, 0)
     tab:SetScript("OnClick", function(self)
         PanelTemplates_SetTab(AuctionFrame, self:GetID())
-        PanelTemplates_UpdateTabs(AuctionFrame)
+        shown = true
         AuctionFrameBrowse:Hide()
         AuctionFrameAuctions:Hide()
         if AuctionFrameBid then AuctionFrameBid:Hide() end
-        shown = true
         DecentDisenchantPanel:Show()
         queryPending = false
         updateRows()
     end)
     PanelTemplates_SetNumTabs(AuctionFrame, TAB_INDEX)
     PanelTemplates_EnableTab(AuctionFrame, TAB_INDEX)
+    tab:Show()
+end
+
+local function tryInitialize()
+    if not AuctionFrame or not AuctionFrameTab1 then
+        eventFrame:SetScript("OnUpdate", function(self)
+            if AuctionFrame and AuctionFrameTab1 then
+                self:SetScript("OnUpdate", nil)
+                if not DecentDisenchantPanel then createUI() end
+                setTab()
+            end
+        end)
+        return
+    end
+    eventFrame:SetScript("OnUpdate", nil)
+    if not DecentDisenchantPanel then createUI() end
+    setTab()
 end
 
 local function search()
@@ -416,16 +435,10 @@ eventFrame:RegisterEvent("ADDON_LOADED")
 eventFrame:RegisterEvent("AUCTION_ITEM_LIST_UPDATE")
 eventFrame:RegisterEvent("AUCTION_HOUSE_SHOW")
 eventFrame:SetScript("OnEvent", function(_, event, arg1)
-    if event == "ADDON_LOADED" and arg1 == "Blizzard_AuctionUI" then
-        if AuctionFrame and not DecentDisenchantPanel then
-            setTab()
-            createUI()
-        end
+    if event == "ADDON_LOADED" and string.lower(tostring(arg1)) == "blizzard_auctionui" then
+        tryInitialize()
     elseif event == "AUCTION_HOUSE_SHOW" then
-        if not DecentDisenchantPanel and AuctionFrame then
-            setTab()
-            createUI()
-        end
+        tryInitialize()
     elseif event == "AUCTION_ITEM_LIST_UPDATE" then
         if queryPending then
             queryPending = false
