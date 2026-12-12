@@ -27,4 +27,4 @@ The two tier filters group items by the materials in their expected disenchant y
 
 ## Install
 
-Copy the `DecentDisenchant` folder into `Interface\AddOns`, then reload the UI or restart the game. If the addon is marked out of date, enable loading out-of-date addons or update the interface number in `DecentDisenchant.toc` for the game client.
+Copy the entire `DecentDisenchant` project folder into the game's `Interface\AddOns` folder. The installed layout should be `Interface\AddOns\DecentDisenchant\DecentDisenchant.toc` and `Interface\AddOns\DecentDisenchant\DecentDisenchant.lua`. Do not copy only the Lua file or put the `.toc` one folder deeper. Restart the client and enable **Load out of date AddOns** if it is still marked incompatible.

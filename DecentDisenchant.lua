@@ -14,6 +14,9 @@ local searchPhase = 1
 local totalByClass = {}
 local searchesComplete = false
 local pagingPhase = 0
+local eventFrame
+local createUI
+local initWait = 0
 
 local ROW_COUNT = 12
 local ROW_HEIGHT = 24
@@ -233,11 +236,15 @@ end
 
 local function tryInitialize()
     if not AuctionFrame or not AuctionFrameTab1 then
+        initWait = 0
         eventFrame:SetScript("OnUpdate", function(self)
+            initWait = initWait + 1
             if AuctionFrame and AuctionFrameTab1 then
                 self:SetScript("OnUpdate", nil)
                 if not DecentDisenchantPanel then createUI() end
                 setTab()
+            elseif initWait > 10 then
+                self:SetScript("OnUpdate", nil)
             end
         end)
         return
@@ -265,7 +272,7 @@ local function search()
     QueryAuctionItems(queryText, nil, nil, nil, searchClass, 0, currentPage, nil, nil)
 end
 
-local function createUI()
+createUI = function()
     local panel = CreateFrame("Frame", "DecentDisenchantPanel", AuctionFrame)
     panel:SetAllPoints(AuctionFrameBrowse)
     panel:Hide()
@@ -430,7 +437,7 @@ local function createUI()
     DecentDisenchantStatus = status
 end
 
-local eventFrame = CreateFrame("Frame")
+eventFrame = CreateFrame("Frame")
 eventFrame:RegisterEvent("ADDON_LOADED")
 eventFrame:RegisterEvent("AUCTION_ITEM_LIST_UPDATE")
 eventFrame:RegisterEvent("AUCTION_HOUSE_SHOW")
